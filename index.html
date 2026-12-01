@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DreamBuilder — Build it. Chase it. Live it.</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#080b13; --panel:#111726; --panel2:#182031; --line:rgba(255,255,255,.08);
+  --text:#e9eefb; --muted:#8b98b5; --accent:#7c5cff; --accent2:#22d3ee;
+  --good:#34d399; --warn:#fbbf24; --bad:#fb7185; --radius:16px;
+}
+html,body{height:100%}
+body{
+  margin:0;color:var(--text);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Inter,sans-serif;
+  background:
+    radial-gradient(1100px 700px at 8% -12%, #221a52 0%, transparent 58%),
+    radial-gradient(900px 620px at 108% -6%, #06283a 0%, transparent 55%),
+    var(--bg);
+  background-attachment:fixed;
+  min-height:100vh;
+}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+input,textarea,select{font:inherit;color:inherit}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#2a3450;border-radius:20px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- Top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;
+  padding:14px 20px;backdrop-filter:blur(14px);
+  background:rgba(8,11,19,.72);border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:17px}
+.logo{
+  display:grid;place-items:center;width:32px;height:32px;border-radius:10px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#080b13;
+  font-size:16px;font-weight:900;box-shadow:0 6px 18px rgba(124,92,255,.35)
+}
+.tabs{display:flex;gap:4px;margin-left:8px;background:rgba(255,255,255,.04);padding:4px;border-radius:12px}
+.tabs button{
+  padding:7px 14px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--muted);
+  transition:.18s;
+}
+.tabs button.active{background:rgba(124,92,255,.22);color:#cfc4ff}
+.tabs button:hover:not(.active){color:var(--text)}
+.spacer{flex:1}
+
+/* ---------- Buttons ---------- */
+.btn{
+  padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;
+  background:rgba(255,255,255,.06);border:1px solid var(--line);transition:.18s;
+}
+.btn:hover{background:rgba(255,255,255,.1)}
+.btn.primary{
+  background:linear-gradient(135deg,var(--accent),#6b46ff);border-color:transparent;color:#fff;
+  box-shadow:0 8px 24px rgba(124,92,255,.32);
+}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.lg{padding:14px 26px;font-size:15.5px;border-radius:14px}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--bad);border-color:rgba(251,113,133,.3);background:rgba(251,113,133,.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ---------- Layout ---------- */
+main{max-width:1080px;margin:0 auto;padding:26px 20px 90px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+
+/* ---------- Stat bar ---------- */
+.statbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:22px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.stat-v{font-size:24px;font-weight:800;letter-spacing:-.03em;
+  background:linear-gradient(135deg,#cfc4ff,#7de7f5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat-l{font-size:12px;color:var(--muted);margin-top:3px;font-weight:600}
+
+/* ---------- Dream card ---------- */
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;transition:.2s;
+}
+.dream-card{cursor:pointer;position:relative;overflow:hidden}
+.dream-card::before{
+  content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(124,92,255,.12),transparent 55%);
+  opacity:0;transition:.25s;pointer-events:none;
+}
+.dream-card:hover{transform:translateY(-3px);border-color:rgba(124,92,255,.4);box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.dream-card:hover::before{opacity:1}
+.dc-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.dc-emoji{font-size:26px;width:46px;height:46px;display:grid;place-items:center;
+  background:rgba(255,255,255,.05);border-radius:13px;border:1px solid var(--line)}
+.dc-titles{flex:1;min-width:0}
+.dc-title{font-weight:700;font-size:15.5px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-cat{font-size:12px;color:var(--muted);margin-top:2px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.ring{flex-shrink:0}
+.ring-txt{font-size:13px;font-weight:800;fill:var(--text)}
+.dc-bar{position:relative;height:7px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.dc-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s}
+.dc-mark{position:absolute;top:-3px;width:2px;height:13px;background:rgba(255,255,255,.55);border-radius:2px}
+.dc-foot{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px;
+  background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--line)}
+.pill.good{color:var(--good);background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.25)}
+.pill.warn{color:var(--warn);background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.25)}
+.pill.bad{color:var(--bad);background:rgba(251,113,133,.12);border-color:rgba(251,113,133,.25)}
+
+/* ---------- Empty ---------- */
+.empty{text-align:center;padding:70px 20px;max-width:460px;margin:0 auto}
+.empty-ico{font-size:52px;margin-bottom:14px;filter:drop-shadow(0 0 26px rgba(124,92,255,.55))}
+.empty h2{margin:0 0 10px;font-size:24px;letter-spacing:-.02em}
+.empty p{color:var(--muted);line-height:1.65;margin:0 0 26px;font-size:14.5px}
+
+/* ---------- Dream detail ---------- */
+.back{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-weight:600;font-size:13.5px;
+  margin-bottom:18px;padding:7px 12px;border-radius:10px;transition:.18s}
+.back:hover{background:rgba(255,255,255,.06);color:var(--text)}
+.detail-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.detail-emoji{font-size:38px;width:70px;height:70px;display:grid;place-items:center;
+  background:linear-gradient(135deg,rgba(124,92,255,.25),rgba(34,211,238,.12));
+  border-radius:20px;border:1px solid rgba(124,92,255,.3)}
+.detail-title{font-size:26px;font-weight:800;letter-spacing:-.03em;margin:0 0 6px;line-height:1.15}
+.detail-why{color:var(--muted);font-size:14px;line-height:1.6;margin:0;max-width:560px}
+.section{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.section-title{font-size:12.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.bigbar{height:12px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden;position:relative;margin:14px 0 10px}
+.bigbar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .6s}
+.bigbar-mark{position:absolute;top:-4px;width:3px;height:20px;background:rgba(255,255,255,.6);border-radius:3px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:16px}
+.metric{background:var(--panel2);border-radius:12px;padding:12px 14px;border:1px solid var(--line)}
+.metric-v{font-size:18px;font-weight:800;letter-spacing:-.02em}
+.metric-l{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:2px}
+
+/* ---------- Log box ---------- */
+.logrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.inp{
+  width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;
+  padding:12px 14px;font-size:14.5px;outline:none;transition:.18s;color:var(--text);
+}
+.inp:focus{border-color:rgba(124,92,255,.6);box-shadow:0 0 0 3px rgba(124,92,255,.14)}
+.inp.num{width:130px;font-size:18px;font-weight:700;text-align:center}
+.unit{font-weight:700;color:var(--muted);font-size:13px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{padding:8px 14px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);
+  font-size:13px;font-weight:700;color:var(--muted);transition:.16s}
+.chip:hover{border-color:rgba(124,92,255,.5);color:var(--text);background:rgba(124,92,255,.12)}
+.note-inp{margin-top:4px}
+
+/* ---------- Milestones ---------- */
+.ms{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:12px;
+  background:var(--panel2);border:1px solid var(--line);margin-bottom:9px;transition:.18s}
+.ms:hover{border-color:rgba(124,92,255,.3)}
+.ms.done{opacity:.55}
+.ms.done .ms-title{text-decoration:line-through}
+.ms-check{
+  width:24px;height:24px;border-radius:8px;border:2px solid rgba(255,255,255,.22);
+  display:grid;place-items:center;flex-shrink:0;font-size:14px;transition:.18s;cursor:pointer;
+}
+.ms.done .ms-check{background:var(--good);border-color:var(--good);color:#04120c;font-weight:900}
+.ms-body{flex:1;min-width:0}
+.ms-title{font-size:14px;font-weight:600;line-height:1.35}
+.ms-due{font-size:11.5px;color:var(--muted);margin-top:2px;font-weight:600}
+.ms-due.overdue{color:var(--bad)}
+
+/* ---------- Logs list ---------- */
+.logitem{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.logitem:last-child{border-bottom:none}
+.logitem .lval{font-weight:800;color:var(--accent2);min-width:64px}
+.logitem .ldate{color:var(--muted);font-size:12.5px;min-width:76px;font-weight:600}
+.logitem .lnote{flex:1;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x-btn{color:var(--muted);font-size:16px;padding:4px 8px;border-radius:8px;line-height:1}
+.x-btn:hover{background:rgba(251,113,133,.15);color:var(--bad)}
+
+/* ---------- Chart ---------- */
+.chart-wrap{width:100%;overflow:hidden}
+svg.chart{width:100%;height:auto;display:block}
+
+/* ---------- Wizard modal ---------- */
+.modal{position:fixed;inset:0;z-index:100;background:rgba(4,7,14,.8);backdrop-filter:blur(10px);
+  display:flex;align-items:center;justify-content:center;padding:16px;animation:fade .2s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}
+.modal-card{
+  width:min(640px,100%);max-height:92vh;overflow:auto;background:var(--panel);
+  border:1px solid var(--line);border-radius:24px;padding:24px;animation:rise .25s;
+  box-shadow:0 40px 100px rgba(0,0,0,.7);
+}
+.wiz-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.wiz-step{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent2)}
+.wiz-close{color:var(--muted);font-size:22px;padding:2px 8px;border-radius:9px;line-height:1}
+.wiz-close:hover{background:rgba(255,255,255,.08);color:var(--text)}
+.wiz-track{height:4px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin:12px 0 22px}
+.wiz-track-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .35s;border-radius:99px}
+.wiz-h{font-size:21px;font-weight:800;letter-spacing:-.02em;margin:0 0 6px}
+.wiz-sub{color:var(--muted);font-size:13.5px;line-height:1.55;margin:0 0 22px}
+.lbl{display:block;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--muted);margin:16px 0 8px}
+.opt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.opt{
+  padding:14px 12px;border-radius:14px;background:var(--panel2);border:1.5px solid var(--line);
+  text-align:left;transition:.18s;position:relative;
+}
+.opt:hover{border-color:rgba(124,92,255,.45);transform:translateY(-2px)}
+.opt.sel{border-color:var(--accent);background:rgba(124,92,255,.14);box-shadow:0 0 0 3px rgba(124,92,255,.12)}
+.opt-ico{font-size:20px;margin-bottom:6px}
+.opt-name{font-weight:700;font-size:13.5px}
+.opt-desc{font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:4px}
+.badge{position:absolute;top:-7px;right:8px;font-size:9.5px;font-weight:900;letter-spacing:.06em;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#080b13;padding:3px 8px;border-radius:99px}
+.emoji-row{display:flex;gap:8px;flex-wrap:wrap}
+.emoji-btn{width:42px;height:42px;border-radius:12px;font-size:20px;display:grid;place-items:center;
+  background:var(--panel2);border:1.5px solid var(--line);transition:.16s}
+.emoji-btn:hover{transform:scale(1.08)}
+.emoji-btn.sel{border-color:var(--accent);background:rgba(124,92,255,.18)}
+.wiz-foot{display:flex;gap:10px;margin-top:26px}
+.wiz-err{color:var(--bad);font-size:13px;font-weight:600;margin-top:12px;min-height:18px}
+.day-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.day-btn{width:44px;height:44px;border-radius:12px;background:var(--panel2);border:1.5px solid var(--line);
+  font-size:12.5px;font-weight:800;color:var(--muted);transition:.16s}
+.day-btn.sel{border-color:var(--accent);background:rgba(124,92,255,.18);color:#cfc4ff}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.two-col{grid-template-columns:1fr}}
+.summary{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.summary-row{display:flex;justify-content:space-between;gap:14px;padding:7px 0;font-size:13.5px}
+.summary-row span:first-child{color:var(--muted);font-weight:600}
+.summary-row span:last-child{font-weight:700;text-align:right}
+.auto-note{
+  background:linear-gradient(135deg,rgba(124,92,255,.16),rgba(34,211,238,.09));
+  border:1px solid rgba(124,92,255,.3);border-radius:14px;padding:14px 16px;font-size:13px;
+  line-height:1.6;margin-bottom:18px;
+}
+.auto-note b{color:#cfc4ff}
+.ms-edit{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.ms-edit input{flex:1}
+.ms-edit .due{width:132px;font-size:12.5px;padding:10px}
+
+/* ---------- Today ---------- */
+.today-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;margin-bottom:14px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.today-card.done{border-color:rgba(52,211,153,.35);background:linear-gradient(135deg,rgba(52,211,153,.07),var(--panel))}
+.tc-emoji{font-size:26px;width:50px;height:50px;display:grid;place-items:center;
+  background:rgba(255,255,255,.05);border-radius:14px;border:1px solid var(--line)}
+.tc-body{flex:1;min-width:180px}
+.tc-title{font-weight:700;font-size:15.5px}
+.tc-sub{font-size:12.5px;color:var(--muted);margin-top:3px;font-weight:600}
+.tc-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:#1c2540;border:1px solid rgba(124,92,255,.5);color:#fff;padding:12px 22px;border-radius:14px;
+  font-weight:700;font-size:13.5px;opacity:0;transition:.3s;z-index:200;pointer-events:none;
+  box-shadow:0 16px 50px rgba(0,0,0,.6)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="logo">✦</span> DreamBuilder</div>
+  <nav class="tabs">
+    <button data-view="dashboard" class="active">Dreams</button>
+    <button data-view="today">Today</button>
+  </nav>
+  <div class="spacer"></div>
+  <button class="btn primary" data-action="new-dream">+ New Dream</button>
+</header>
+
+<main id="main"></main>
+
+<div id="wizardRoot"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   UTILITIES
+   ========================================================= */
+const $  = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);
+const pad = n => String(n).padStart(2, '0');
+const iso = d => { const x = new Date(d); return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`; };
+const todayISO = () => iso(new Date());
+const parseISO = s => { const [y,m,d] = String(s).split('-').map(Number); return new Date(y, m-1, d); };
+const dayMs = 86400000;
+const daysBetween = (a,b) => Math.round((parseISO(b) - parseISO(a)) / dayMs);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => { const r = Math.round((Number(n)||0) * 10) / 10; return r.toLocaleString(undefined, {maximumFractionDigits:1}); };
+const fmtDate = s => parseISO(s).toLocaleDateString(undefined, {month:'short', day:'numeric'});
+const fmtDateFull = s => parseISO(s).toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'});
+
+/* =========================================================
+   CONSTANTS
+   ========================================================= */
+const CATEGORIES = [
+  {id:'fitness',       name:'Fitness',       emoji:'💪', rec:'habit'},
+  {id:'learning',      name:'Learning',      emoji:'📚', rec:'duration'},
+  {id:'career',        name:'Career',        emoji:'🚀', rec:'milestone'},
+  {id:'finance',       name:'Finance',       emoji:'💰', rec:'numeric'},
+  {id:'creative',      name:'Creative',      emoji:'🎨', rec:'milestone'},
+  {id:'health',        name:'Health',        emoji:'🌱', rec:'habit'},
+  {id:'relationships', name:'Relationships', emoji:'❤️', rec:'habit'},
+  {id:'personal',      name:'Personal',      emoji:'🌟', rec:'milestone'},
+];
+
+const MEASURES = [
+  {id:'numeric',   icon:'📈', name:'Count it up',      desc:'A number that grows — money, pages, reps, kg.'},
+  {id:'habit',     icon:'🔁', name:'Do it regularly',  desc:'Show up on schedule. Consistency IS the goal.'},
+  {id:'duration',  icon:'⏱️', name:'Put in the hours', desc:'Log time spent — practice, study, deep work.'},
+  {id:'milestone', icon:'🏁', name:'Hit milestones',   desc:'Break it into checkpoints and tick them off.'},
+];
+
+const EMOJIS = ['🎯','💪','📚','💰','🎨','🚀','🌱','❤️','🏆','🧠','✈️','🏠','🎸','🧘','🏃','💻'];
+
+const MILESTONE_TEMPLATES = {
+  fitness:       ['Routine locked in — 2 weeks of showing up','First visible progress checkpoint','Mid-point strength / endurance test','Final challenge completed'],
+  learning:      ['Fundamentals finished','First mini-project shipped','Intermediate checkpoint passed','Final project built & shared'],
+  career:        ['Skill & gap audit complete','Portfolio / résumé ready','Applications or pitches going out','Interviews or client calls happening','Offer / launch achieved'],
+  finance:       ['Savings system set up','First quarter of the goal saved','Halfway there','Final stretch push','Goal fully funded'],
+  creative:      ['Concept & outline defined','Rough first draft done','Refined with feedback','Final version published'],
+  health:        ['Baseline check + routine set','4 weeks of consistency','Halfway health marker','Final measurement & review'],
+  relationships: ['First deliberate step taken','Regular rhythm established','Meaningful milestone moment','Goal reached & celebrated'],
+  personal:      ['First action taken','Routine established','Halfway checkpoint','Final push','Dream achieved'],
+  other:         ['First step taken','Momentum built','Halfway point','Final push','Dream achieved'],
+};
+
+const WEEKDAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+/* =========================================================
+   STORAGE / STATE
+   ========================================================= */
+const KEY = 'dreambuilder.v1';
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    const d = raw ? JSON.parse(raw) : null;
+    return d && Array.isArray(d.dreams) ? d : {dreams: []};
+  } catch (e) { return {dreams: []}; }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+let state = load();
+let route = {view: 'dashboard', dreamId: null};
+let wizStep = 0;
+let draft = null;
+let wizError = '';
+
+/* =========================================================
+   STATS ENGINE
+   ========================================================= */
+function isScheduled(dream, dateStr) {
+  const dow = parseISO(dateStr).getDay();
+  const days = (dream.frequency && dream.frequency.days) || [0,1,2,3,4,5,6];
+  return days.includes(dow);
+}
+
+function countScheduled(dream, from, to) {
+  let n = 0, c = parseISO(from), end = parseISO(to), guard = 0;
+  while (c <= end && guard++ < 4000) {
+    if (isScheduled(dream, iso(c))) n++;
+    c.setDate(c.getDate() + 1);
+  }
+  return Math.max(1, n);
+}
+
+function statsOf(d) {
+  const today = todayISO();
+  const totalDays = Math.max(1, daysBetween(d.startDate, d.deadline));
+  const elapsed = Math.max(0, Math.min(totalDays, daysBetween(d.startDate, today)));
+  const logs = d.logs || [];
+  let current = 0, target = 1;
+
+  if (d.measureType === 'numeric') {
+    current = logs.reduce((s,l) => s + (Number(l.value) || 0), 0);
+    target = Number(d.target) || 1;
+  } else if (d.measureType === 'duration') {
+    current = logs.reduce((s,l) => s + (Number(l.value) || 0), 0) / 60; // minutes -> hours
+    target = Number(d.target) || 1;
+  } else if (d.measureType === 'habit') {
+    const set = new Set(logs.map(l => l.date));
+    current = set.size;
+    target = d.target || countScheduled(d, d.startDate, d.deadline);
+  } else {
+    current = (d.milestones || []).filter(m => m.done).length;
+    target = (d.milestones || []).length || 1;
+  }
+
+  const pct = Math.max(0, Math.min(100, target ? (current / target) * 100 : 0));
+  const expected = Math.min(100, (elapsed / totalDays) * 100);
+  const diff = pct - expected;
+  const pace = diff > 5 ? 'ahead' : diff < -5 ? 'behind' : 'on';
+  const daysLeft = daysBetween(today, d.deadline);
+
+  return {current, target, pct, expected, pace, daysLeft, totalDays, elapsed};
+}
+
+function streakOf(d) {
+  const set = new Set((d.logs || []).map(l => l.date));
+  if (!set.size) return 0;
+  const cur = new Date();
+  if (!set.has(iso(cur))) cur.setDate(cur.getDate() - 1);
+  let s = 0;
+  while (set.has(iso(cur))) { s++; cur.setDate(cur.getDate() - 1); }
+  return s;
+}
+
+function catOf(id) { return CATEGORIES.find(c => c.id === id) || CATEGORIES[CATEGORIES.length-1]; }
+function measureOf(id) { return MEASURES.find(m => m.id === id) || MEASURES[3]; }
+
+/* =========================================================
+   SMALL RENDER HELPERS
+   ========================================================= */
+function ringSVG(pct, size = 52) {
+  const r = (size - 8) / 2, c = 2 * Math.PI * r;
+  const off = c * (1 - Math.min(100, Math.max(0, pct)) / 100);
+  const col = pct >= 75 ? 'var(--good)' : pct >= 40 ? 'var(--accent)' : 'var(--accent2)';
+  return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="5"/>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="5"
+      stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"
+      transform="rotate(-90 ${size/2} ${size/2})"/>
+    <text x="50%" y="53%" text-anchor="middle" dominant-baseline="middle" class="ring-txt">${Math.round(pct)}</text>
+  </svg>`;
+}
+
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function niceStep(target) {
+  const raw = Math.max(1, target / 20);
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const n = raw / mag;
+  const nice = n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10;
+  return Math.round(nice * mag);
+}
+
+/* =========================================================
+   VIEW: DASHBOARD
+   ========================================================= */
+function viewDashboard() {
+  const dreams = state.dreams;
+  if (!dreams.length) {
+    return `<div class="empty">
+      <div class="empty-ico">✨</div>
+      <h2>No dreams yet</h2>
+      <p>A dream with a date and a tracker becomes a plan.<br>
+      Answer a few questions and we'll auto-build the whole system for you.</p>
+      <button class="btn primary lg" data-action="new-dream">+ Build a Dream</button>
+    </div>`;
+  }
+
+  const stats = dreams.map(d => statsOf(d));
+  const avgPct = Math.round(stats.reduce((s, x) => s + x.pct, 0) / dreams.length);
+  const bestStreak = Math.max(...dreams.map(streakOf));
+
+  return `
+  <div class="statbar">
+    <div class="stat"><div class="stat-v">${dreams.length}</div><div class="stat-l">Dreams in motion</div></div>
+    <div class="stat"><div class="stat-v">${avgPct}%</div><div class="stat-l">Average progress</div></div>
+    <div class="stat"><div class="stat-v">🔥 ${bestStreak}</div><div class="stat-l">Best streak</div></div>
+  </div>
+  <div class="grid">${dreams.map(dreamCard).join('')}</div>`;
+}
+
+function dreamCard(d) {
+  const s = statsOf(d);
+  const st = streakOf(d);
+  const paceClass = s.pace === 'ahead' ? 'good' : s.pace === 'behind' ? 'bad' : 'warn';
+  const paceText = s.pace === 'ahead' ? 'Ahead of pace' : s.pace === 'behind' ? 'Behind pace' : 'On track';
+  const cat = catOf(d.category);
+
+  return `<div class="card dream-card" data-action="open-dream" data-id="${d.id}">
+    <div class="dc-head">
+      <div class="dc-emoji">${d.emoji || cat.emoji}</div>
+      <div class="dc-titles">
+        <div class="dc-title">${esc(d.title)}</div>
+        <div class="dc-cat">${cat.name}</div>
+      </div>
+      ${ringSVG(s.pct)}
+    </div>
+    <div class="dc-bar">
+      <div class="dc-fill" style="width:${s.pct}%"></div>
+      <div class="dc-mark" style="left:${s.expected}%"></div>
+    </div>
+    <div class="dc-foot">
+      <span class="pill ${paceClass}">${paceText}</span>
+      <span class="pill">🔥 ${st}</span>
+      <span class="pill">${s.daysLeft > 0 ? s.daysLeft + 'd left' : 'due now'}</span>
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   VIEW: TODAY
+   ========================================================= */
+function viewToday() {
+  const today = todayISO();
+  const active = state.dreams.filter(d =>
+    d.startDate <= today && d.deadline >= today && isScheduled(d, today)
+  );
+
+  if (!state.dreams.length) {
+    return `<div class="empty">
+      <div class="empty-ico">🌤️</div>
+      <h2>Nothing to chase yet</h2>
+      <p>Create your first dream and Today will show you exactly what to do.</p>
+      <button class="btn primary lg" data-action="new-dream">+ Build a Dream</button>
+    </div>`;
+  }
+
+  if (!active.length) {
+    return `<div class="empty">
+      <div class="empty-ico">😌</div>
+      <h2>Rest day</h2>
+      <p>Nothing is scheduled for today. Enjoy it — or get ahead on a dream.</p>
+      <button class="btn" data-action="view" data-view="dashboard">Back to Dreams</button>
+    </div>`;
+  }
+
+  return `<h2 style="font-size:20px;font-weight:800;letter-spacing:-.02em;margin:0 0 18px">
+      Today · ${new Date().toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'})}
+    </h2>` + active.map(todayCard).join('');
+}
+
+function todayCard(d) {
+  const today = todayISO();
+  const done = (d.logs || []).some(l => l.date === today);
+  const s = statsOf(d);
+  const cat = catOf(d.category);
+  let actions = '';
+
+  if (d.measureType === 'habit') {
+    actions = `<button class="btn ${done ? '' : 'primary'}" data-action="toggle-habit" data-id="${d.id}">
+        ${done ? '✓ Done today' : 'Mark today done'}</button>`;
+  } else if (d.measureType === 'numeric' || d.measureType === 'duration') {
+    const unit = d.measureType === 'duration' ? 'min' : (d.unit || '');
+    actions = `<div class="logrow" style="gap:8px">
+        <input id="t-${d.id}" class="inp num" type="number" inputmode="decimal" placeholder="0" style="width:100px;padding:9px">
+        <span class="unit">${esc(unit)}</span>
+        <button class="btn primary" data-action="today-log" data-id="${d.id}">Log</button>
+      </div>`;
+  } else {
+    const next = (d.milestones || []).find(m => !m.done);
+    actions = next
+      ? `<button class="btn primary" data-action="toggle-ms" data-id="${d.id}" data-msid="${next.id}">✓ Complete: ${esc(next.title.slice(0, 34))}${next.title.length > 34 ? '…' : ''}</button>`
+      : `<span class="pill good">All milestones done 🎉</span>`;
+  }
+
+  return `<div class="today-card ${done ? 'done' : ''}">
+    <div class="tc-emoji">${d.emoji || cat.emoji}</div>
+    <div class="tc-body">
+      <div class="tc-title">${esc(d.title)}</div>
+      <div class="tc-sub">${measureOf(d.measureType).name} · ${Math.round(s.pct)}% complete · 🔥 ${streakOf(d)}</div>
+    </div>
+    <div class="tc-actions">${actions}</div>
+  </div>`;
+}
+
+/* =========================================================
+   VIEW: DREAM DETAIL
+   ========================================================= */
+function viewDream(id) {
+  const d = state.dreams.find(x => x.id === id);
+  if (!d) { route = {view:'dashboard', dreamId:null}; return viewDashboard(); }
+
+  const s = statsOf(d);
+  const cat = catOf(d.category);
+  const ms = measureOf(d.measureType);
+  const st = streakOf(d);
+  const paceClass = s.pace === 'ahead' ? 'good' : s.pace === 'behind' ? 'bad' : 'warn';
+  const paceText = s.pace === 'ahead' ? 'Ahead of pace' : s.pace === 'behind' ? 'Behind pace' : 'On track';
+
+  const unitLabel = d.measureType === 'duration' ? 'hours' : (d.unit || '');
+  const currentLabel = d.measureType === 'duration' ? fmt(s.current) + ' h' : fmt(s.current);
+  const targetLabel = d.measureType === 'duration' ? fmt(s.target) + ' h' : fmt(s.target) + ' ' + unitLabel;
+
+  return `
+  <button class="back" data-action="view" data-view="dashboard">← All dreams</button>
+
+  <div class="detail-head">
+    <div class="detail-emoji">${d.emoji || cat.emoji}</div>
+    <div style="flex:1;min-width:220px">
+      <h1 class="detail-title">${esc(d.title)}</h1>
+      <p class="detail-why">${esc(d.why || cat.name + ' dream')}</p>
+    </div>
+    <button class="btn danger" data-action="del-dream" data-id="${d.id}">Delete</button>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📊 Progress</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+      <div style="font-size:30px;font-weight:800;letter-spacing:-.03em">${Math.round(s.pct)}%
+        <span style="font-size:14px;color:var(--muted);font-weight:600">complete</span></div>
+      <div style="font-size:13.5px;color:var(--muted);font-weight:600">${currentLabel} / ${targetLabel}</div>
+    </div>
+    <div class="bigbar">
+      <div class="bigbar-fill" style="width:${s.pct}%"></div>
+      <div class="bigbar-mark" style="left:${s.expected}%"></div>
+    </div>
+    <div style="font-size:12px;color:var(--muted);font-weight:600">
+      White marker = where you should be today (${Math.round(s.expected)}%)
+    </div>
+    <div class="metrics">
+      <div class="metric"><div class="metric-v">${s.daysLeft > 0 ? s.daysLeft : 0}</div><div class="metric-l">Days left</div></div>
+      <div class="metric"><div class="metric-v">🔥 ${st}</div><div class="metric-l">Streak</div></div>
+      <div class="metric"><div class="metric-v" style="color:var(--${paceClass === 'good' ? 'good' : paceClass === 'bad' ? 'bad' : 'warn'})">${paceText.replace(' pace','')}</div><div class="metric-l">Pace</div></div>
+      <div class="metric"><div class="metric-v">${fmtDateFull(d.deadline).replace(/,.*/, '')}</div><div class="metric-l">Deadline</div></div>
+    </div>
+  </div>
+
+  ${logSection(d)}
+
+  ${chartSection(d, s)}
+
+  ${milestoneSection(d)}
+
+  ${logListSection(d)}
+  `;
+}
+
+function logSection(d) {
+  const today = todayISO();
+  const loggedToday = (d.logs || []).some(l => l.date === today);
+
+  if (d.measureType === 'habit') {
+    return `<div class="section">
+      <div class="section-title">🔁 Today's check-in</div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <button class="btn ${loggedToday ? '' : 'primary'} lg" data-action="toggle-habit" data-id="${d.id}">
+          ${loggedToday ? '✓ Marked done — tap to undo' : 'Mark today done'}
+        </button>
+        <span style="font-size:13px;color:var(--muted);font-weight:600">
+          Scheduled: ${(d.frequency.days || []).map(x => WEEKDAYS[x]).join(', ')}
+        </span>
+      </div>
+    </div>`;
+  }
+
+  if (d.measureType === 'milestone') {
+    return `<div class="section">
+      <div class="section-title">📝 Log a work session</div>
+      <p style="color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.6">
+        Progress comes from milestones, but logging sessions builds your streak and shows your effort.
+      </p>
+      <div class="logrow">
+        <input id="logNote" class="inp" placeholder="What did you do today? (optional)" style="flex:1;min-width:200px">
+        <button class="btn primary" data-action="log-session" data-id="${d.id}">Log session</button>
+      </div>
+    </div>`;
+  }
+
+  const isDur = d.measureType === 'duration';
+  const chips = isDur ? [15, 30, 45, 60, 90] : (() => {
+    const st = niceStep(Number(d.target) || 100);
+    return [st, st * 2, st * 5];
+  })();
+
+  return `<div class="section">
+    <div class="section-title">✍️ Log progress</div>
+    <div class="logrow">
+      <input id="logVal" class="inp num" type="number" inputmode="decimal" placeholder="0">
+      <span class="unit">${isDur ? 'minutes' : esc(d.unit || 'units')}</span>
+      <button class="btn primary" data-action="log-value" data-id="${d.id}">Add</button>
+    </div>
+    <div class="chips">
+      ${chips.map(c => `<button class="chip" data-action="quick-log" data-id="${d.id}" data-val="${c}">+${c}${isDur ? 'm' : ''}</button>`).join('')}
+    </div>
+    <input id="logNote" class="inp note-inp" placeholder="Note (optional)">
+  </div>`;
+}
+
+function chartSection(d, s) {
+  const W = 600, H = 170, PADT = 14, PADB = 14;
+  const totalDays = Math.max(1, s.totalDays);
+  const target = Math.max(0.0001, Number(d.target) || 1);
+
+  const byDate = {};
+  (d.logs || []).forEach(l => {
+    let v = Number(l.value) || 0;
+    if (d.measureType === 'duration') v = v / 60;
+    if (d.measureType === 'habit' || d.measureType === 'milestone') v = 1;
+    byDate[l.date] = (byDate[l.date] || 0) + v;
+  });
+
+  const pts = [];
+  let cum = 0;
+  for (let i = 0; i <= s.elapsed; i++) {
+    const dt = new Date(parseISO(d.startDate).getTime() + i * dayMs);
+    cum += byDate[iso(dt)] || 0;
+    pts.push([i, cum]);
+  }
+  if (!pts.length) pts.push([0, 0]);
+
+  const X = i => (i / totalDays) * W;
+  const Y = v => H - PADB - Math.min(1, v / target) * (H - PADT - PADB);
+
+  const line = pts.map(([i, v], k) => `${k === 0 ? 'M' : 'L'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  const area = `${line} L${X(pts[pts.length-1][0]).toFixed(1)},${H} L0,${H} Z`;
+  const todayX = X(s.elapsed).toFixed(1);
+
+  return `<div class="section">
+    <div class="section-title">📈 Progress over time</div>
+    <div class="chart-wrap">
+      <svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:170px">
+        <defs>
+          <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#7c5cff" stop-opacity=".45"/>
+            <stop offset="100%" stop-color="#7c5cff" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <line x1="0" y1="${PADT}" x2="${W}" y2="${PADT}" stroke="rgba(255,255,255,.14)" stroke-width="1.5" stroke-dasharray="6 5"/>
+        <rect x="0" y="0" width="${todayX}" height="${H}" fill="rgba(124,92,255,.05)"/>
+        <path d="${area}" fill="url(#ag)"/>
+        <path d="${line}" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+        <line x1="${todayX}" y1="0" x2="${todayX}" y2="${H}" stroke="rgba(255,255,255,.28)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <circle cx="${X(pts[pts.length-1][0]).toFixed(1)}" cy="${Y(pts[pts.length-1][1]).toFixed(1)}" r="4.5" fill="#22d3ee"/>
+      </svg>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);font-weight:600;margin-top:8px">
+      <span>${fmtDate(d.startDate)}</span>
+      <span>Today</span>
+      <span>${fmtDate(d.deadline)}</span>
+    </div>
+  </div>`;
+}
+
+function milestoneSection(d) {
+  const list = d.milestones || [];
+  const today = todayISO();
+  const items = list.map(m => {
+    const overdue = !m.done && m.due < today;
+    return `<div class="ms ${m.done ? 'done' : ''}">
+      <div class="ms-check" data-action="toggle-ms" data-id="${d.id}" data-msid="${m.id}">${m.done ? '✓' : ''}</div>
+      <div class="ms-body">
+        <div class="ms-title">${esc(m.title)}</div>
+        <div class="ms-due ${overdue ? 'overdue' : ''}">${overdue ? '⚠ Overdue · ' : ''}Due ${fmtDateFull(m.due)}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  return `<div class="section">
+    <div class="section-title">🏁 Milestones (${list.filter(m => m.done).length}/${list.length})</div>
+    ${items || '<p style="color:var(--muted);font-size:13.5px;margin:0 0 14px">No milestones yet.</p>'}
+    <div class="logrow" style="margin-top:14px">
+      <input id="newMs" class="inp" placeholder="Add a milestone…" style="flex:1;min-width:170px">
+      <input id="newMsDate" class="inp" type="date" style="width:150px" value="${d.deadline}">
+      <button class="btn" data-action="add-ms" data-id="${d.id}">Add</button>
+    </div>
+  </div>`;
+}
+
+function logListSection(d) {
+  const logs = [...(d.logs || [])].sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 12);
+  if (!logs.length) {
+    return `<div class="section">
+      <div class="section-title">🗂️ Recent activity</div>
+      <p style="color:var(--muted);font-size:13.5px;margin:0">No entries yet. Your first log is the hardest — and the most important.</p>
+    </div>`;
+  }
+  const rows = logs.map(l => {
+    let val = '';
+    if (d.measureType === 'duration') val = fmt(l.value) + ' min';
+    else if (d.measureType === 'numeric') val = fmt(l.value) + ' ' + (d.unit || '');
+    else val = '✓';
+    return `<div class="logitem">
+      <span class="ldate">${fmtDate(l.date)}</span>
+      <span class="lval">${val}</span>
+      <span class="lnote">${esc(l.note || '')}</span>
+      <button class="x-btn" data-action="del-log" data-id="${d.id}" data-logid="${l.id}">×</button>
+    </div>`;
+  }).join('');
+
+  return `<div class="section">
+    <div class="section-title">🗂️ Recent activity</div>
+    ${rows}
+  </div>`;
+}
+
+/* =========================================================
+   MAIN RENDER
+   ========================================================= */
+function render() {
+  const main = $('#main');
+  if (route.view === 'dashboard') main.innerHTML = viewDashboard();
+  else if (route.view === 'today') main.innerHTML = viewToday();
+  else if (route.view === 'dream') main.innerHTML = viewDream(route.dreamId);
+
+  $$('.tabs button').forEach(b => {
+    b.classList.toggle('active',
+      b.dataset.view === route.view || (route.view === 'dream' && b.dataset.view === 'dashboard'));
+  });
+  window.scrollTo({top: 0, behavior: 'instant'});
+}
+
+/* =========================================================
+   ACTIONS
+   ========================================================= */
+function logValue(dreamId, value, note) {
+  const d = state.dreams.find(x => x.id === dreamId);
+  if (!d) return;
+  value = Number(value);
+  if (!value || value <= 0) { toast('Enter a number greater than 0'); return; }
+  d.logs.push({id: uid(), date: todayISO(), value, note: note || '', ts: Date.now()});
+  save(); render();
+  toast(`+${fmt(value)} logged · keep going 🔥`);
+}
+
+function toggleHabit(dreamId) {
+  const d = state.dreams.find(x => x.id === dreamId);
+  if (!d) return;
+  const today = todayISO();
+  const idx = d.logs.findIndex(l => l.date === today);
+  if (idx >= 0) { d.logs.splice(idx, 1); toast('Undone'); }
+  else { d.logs.push({id: uid(), date: today, value: 1, note: '', ts: Date.now()}); toast('✓ Done for today!'); }
+  save(); render();
+}
+
+function toggleMilestone(dreamId, msId) {
+  const d = state.dreams.find(x => x.id === dreamId);
+  if (!d) return;
+  const m = d.milestones.find(x => x.id === msId);
+  if (!m) return;
+  m.done = !m.done;
+  m.doneAt = m.done ? new Date().toISOString() : null;
+  save(); render();
+  if (m.done) toast('🏁 Milestone complete!');
+}
+
+function deleteLog(dreamId, logId) {
+  const d = state.dreams.find(x => x.id === dreamId);
+  if (!d) return;
+  d.logs = d.logs.filter(l => l.id !== logId);
+  save(); render();
+}
+
+/* =========================================================
+   WIZARD
+   ========================================================= */
+const WIZ_TITLES = ['The Dream', 'Area of Life', 'Tracking Style', 'The Numbers', 'Timeline & Rhythm', 'Your Auto-Built Plan'];
+
+function startWizard() {
+  draft = {
+    title: '', why: '', category: '', emoji: '🎯',
+    measureType: '', unit: '', target: null, sessionMins: 30,
+    startDate: todayISO(), deadline: '',
+    frequency: {type: 'daily', days: [0,1,2,3,4,5,6]},
+    _freqPreset: 'daily', _customDays: [1,3,5],
+    milestones: []
+  };
+  wizStep = 0;
+  wizError = '';
+  renderWizard();
+}
+
+function closeWizard() {
+  $('#wizardRoot').innerHTML = '';
+  draft = null;
+}
+
+function renderWizard() {
+  const pct = ((wizStep + 1) / 6) * 100;
+  $('#wizardRoot').innerHTML = `
+  <div class="modal">
+    <div class="modal-card">
+      <div class="wiz-top">
+        <span class="wiz-step">Step ${wizStep + 1} of 6 · ${WIZ_TITLES[wizStep]}</span>
+        <button class="wiz-close" data-wclose="1">×</button>
+      </div>
+      <div class="wiz-track"><div class="wiz-track-fill" style="width:${pct}%"></div></div>
+      <div id="wizBody"></div>
+      <div class="wiz-err" id="wizErr">${esc(wizError)}</div>
+      <div class="wiz-foot">
+        ${wizStep > 0 ? '<button class="btn" data-wback="1">← Back</button>' : ''}
+        <div class="spacer" style="flex:1"></div>
+        <button class="btn primary" data-wnext="1">${wizStep === 5 ? '🚀 Create Dream' : 'Continue →'}</button>
+      </div>
+    </div>
+  </div>`;
+
+  $('#wizBody').innerHTML = wizardStepHTML();
+  attachWizardEvents();
+}
+
+function wizardStepHTML() {
+  if (wizStep === 0) {
+    return `
+      <h2 class="wiz-h">What do you want to build?</h2>
+      <p class="wiz-sub">Name the dream. Be specific — vague dreams fade.</p>
+      <label class="lbl">The dream</label>
+      <input id="w-title" class="inp" placeholder="e.g. Run a half marathon" value="${esc(draft.title)}">
+      <label class="lbl">Why does this matter to you?</label>
+      <textarea id="w-why" class="inp" rows="3" placeholder="e.g. I want to feel strong and prove I can finish hard things">${esc(draft.why)}</textarea>
+      <label class="lbl">Pick an icon</label>
+      <div class="emoji-row" id="emojiRow">
+        ${EMOJIS.map(e => `<button class="emoji-btn ${draft.emoji === e ? 'sel' : ''}" data-emoji="${e}">${e}</button>`).join('')}
+      </div>`;
+  }
+
+  if (wizStep === 1) {
+    return `
+      <h2 class="wiz-h">Which area of life is this?</h2>
+      <p class="wiz-sub">This shapes the plan we auto-generate for you.</p>
+      <div class="opt-grid">
+        ${CATEGORIES.map(c => `
+          <button class="opt ${draft.category === c.id ? 'sel' : ''}" data-cat="${c.id}">
+            <div class="opt-ico">${c.emoji}</div>
+            <div class="opt-name">${c.name}</div>
+          </button>`).join('')}
+      </div>`;
+  }
+
+  if (wizStep === 2) {
+    const rec = draft.category ? catOf(draft.category).rec : null;
+    return `
+      <h2 class="wiz-h">How should we track it?</h2>
+      <p class="wiz-sub">This sets the tracker. You can't outrun a dream you can't measure.</p>
+      <div class="opt-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
+        ${MEASURES.map(m => `
+          <button class="opt ${draft.measureType === m.id ? 'sel' : ''}" data-measure="${m.id}" style="text-align:left">
+            ${rec === m.id ? '<span class="badge">RECOMMENDED</span>' : ''}
+            <div class="opt-ico">${m.icon}</div>
+            <div class="opt-name">${m.name}</div>
+            <div class="opt-desc">${m.desc}</div>
+          </button>`).join('')}
+      </div>`;
+  }
+
+  if (wizStep === 3) {
+    if (draft.measureType === 'numeric') {
+      return `
+        <h2 class="wiz-h">What are you counting?</h2>
+        <p class="wiz-sub">Give us the number and the unit. We'll build a progress bar and pace line.</p>
+        <div class="two-col">
+          <div>
+            <label class="lbl">Unit</label>
+            <input id="w-unit" class="inp" placeholder="₹, pages, kg, reps…" value="${esc(draft.unit)}">
+          </div>
+          <div>
+            <label class="lbl">Target amount</label>
+            <input id="w-target" class="inp" type="number" inputmode="decimal" placeholder="100000" value="${draft.target ?? ''}">
+          </div>
+        </div>`;
+    }
+    if (draft.measureType === 'duration') {
+      return `
+        <h2 class="wiz-h">How much time will you invest?</h2>
+        <p class="wiz-sub">Total hours across the whole dream, and a typical session length.</p>
+        <div class="two-col">
+          <div>
+            <label class="lbl">Total hours target</label>
+            <input id="w-target" class="inp" type="number" inputmode="decimal" placeholder="120" value="${draft.target ?? ''}">
+          </div>
+          <div>
+            <label class="lbl">Typical session (minutes)</label>
+            <input id="w-session" class="inp" type="number" inputmode="numeric" placeholder="30" value="${draft.sessionMins || 30}">
+          </div>
+        </div>`;
+    }
+    if (draft.measureType === 'habit') {
+      return `
+        <h2 class="wiz-h">Consistency is the whole game</h2>
+        <p class="wiz-sub">Nothing to enter here. Next you'll pick your schedule, and we'll
+        automatically calculate your target number of sessions and build a streak tracker.</p>
+        <div class="auto-note">
+          <b>🧠 Auto-configured tracker:</b> Streak + consistency tracker.<br>
+          We'll count scheduled sessions between your start and deadline and show you
+          exactly which days you need to show up.
+        </div>`;
+    }
+    return `
+      <h2 class="wiz-h">Checkpoints, not chaos</h2>
+      <p class="wiz-sub">We'll auto-generate 3–6 dated milestones based on your category and timeline.
+      You can rename them before creating the dream.</p>
+      <div class="auto-note">
+        <b>🧠 Auto-configured tracker:</b> Milestone tracker with due dates and
+        pace monitoring against your deadline.
+      </div>`;
+  }
+
+  if (wizStep === 4) {
+    return `
+      <h2 class="wiz-h">Timeline & rhythm</h2>
+      <p class="wiz-sub">A dream without a date is just a wish. When does this happen, and how often?</p>
+      <div class="two-col">
+        <div>
+          <label class="lbl">Start date</label>
+          <input id="w-start" class="inp" type="date" value="${draft.startDate}">
+        </div>
+        <div>
+          <label class="lbl">Deadline</label>
+          <input id="w-deadline" class="inp" type="date" value="${draft.deadline}">
+        </div>
+      </div>
+      <label class="lbl">How often will you work on it?</label>
+      <div class="opt-grid" style="grid-template-columns:repeat(auto-fill,minmax(100px,1fr))">
+        ${[['daily','Every day'],['weekdays','Weekdays'],['weekends','Weekends'],['custom','Custom']].map(([k, l]) => `
+          <button class="opt ${draft._freqPreset === k ? 'sel' : ''}" data-freq="${k}" style="text-align:center;padding:12px 8px">
+            <div class="opt-name" style="font-size:12.5px">${l}</div>
+          </button>`).join('')}
+      </div>
+      ${draft._freqPreset === 'custom' ? `
+        <label class="lbl">Pick your days</label>
+        <div class="day-row">
+          ${WEEKDAYS.map((w, i) => `<button class="day-btn ${draft._customDays.includes(i) ? 'sel' : ''}" data-day="${i}">${w}</button>`).join('')}
+        </div>` : ''}
+      <div id="sessionPreview" style="margin-top:18px"></div>`;
+  }
+
+  // Step 5 — plan preview
+  const d = buildDraftDream();
+  const summary = planSummary(d);
+
+  return `
+    <h2 class="wiz-h">Your auto-built plan</h2>
+    <p class="wiz-sub">Here's the system we're setting up. Rename any milestone if you like.</p>
+
+    <div class="summary">
+      <div class="summary-row"><span>Dream</span><span>${d.emoji} ${esc(d.title)}</span></div>
+      <div class="summary-row"><span>Area</span><span>${catOf(d.category).name}</span></div>
+      <div class="summary-row"><span>Tracker</span><span>${measureOf(d.measureType).name}</span></div>
+      <div class="summary-row"><span>Target</span><span>${esc(summary.targetText)}</span></div>
+      <div class="summary-row"><span>Schedule</span><span>${esc(summary.freqText)}</span></div>
+      <div class="summary-row"><span>Timeline</span><span>${fmtDateFull(d.startDate)} → ${fmtDateFull(d.deadline)}</span></div>
+    </div>
+
+    <div class="auto-note">
+      <b>🧠 Auto-configured mechanism:</b> ${esc(summary.mechanism)}
+    </div>
+
+    <label class="lbl">Milestones</label>
+    ${d.milestones.map((m, i) => `
+      <div class="ms-edit">
+        <input class="inp" data-msi="${i}" value="${esc(m.title)}">
+        <input class="inp due" type="date" data-msd="${i}" value="${m.due}">
+      </div>`).join('')}
+  `;
+}
+
+function planSummary(d) {
+  const s = statsOf(d);
+  let targetText = '', mechanism = '';
+
+  if (d.measureType === 'numeric') {
+    targetText = `${fmt(d.target)} ${d.unit || 'units'}`;
+    mechanism = `Numeric tracker. You'll log amounts and we'll show progress toward ${fmt(d.target)} ${d.unit||''} with a pace marker so you always know if you're ahead or behind.`;
+  } else if (d.measureType === 'duration') {
+    targetText = `${fmt(d.target)} hours total`;
+    mechanism = `Time tracker. Log minutes per session (typically ${d.sessionMins} min). We'll convert to hours and chart your cumulative investment.`;
+  } else if (d.measureType === 'habit') {
+    targetText = `${d.target} sessions`;
+    mechanism = `Streak & consistency tracker. ${d.target} scheduled sessions between your dates. We'll track your streak, show today's check-in, and flag missed days.`;
+  } else {
+    targetText = `${d.milestones.length} milestones`;
+    mechanism = `Milestone tracker. ${d.milestones.length} dated checkpoints with overdue alerts and a pace comparison against your deadline.`;
+  }
+
+  const days = (d.frequency.days || []).map(x => WEEKDAYS[x]);
+  const freqText = days.length === 7 ? 'Every day' :
+                   days.length === 5 && !days.includes('Sun') && !days.includes('Sat') ? 'Weekdays' :
+                   days.join(', ');
+
+  return {targetText, mechanism, freqText};
+}
+
+function buildDraftDream() {
+  const d = {
+    id: 'draft',
+    title: draft.title,
+    why: draft.why,
+    emoji: draft.emoji,
+    category: draft.category,
+    measureType: draft.measureType,
+    unit: draft.unit || '',
+    target: Number(draft.target) || 0,
+    startDate: draft.startDate,
+    deadline: draft.deadline,
+    frequency: draft.frequency,
+    milestones: draft.milestones.length ? draft.milestones : buildPlan(),
+    logs: [],
+  };
+  if (d.measureType === 'habit') d.target = countScheduled(d, d.startDate, d.deadline);
+  if (d.measureType === 'milestone') d.target = d.milestones.length;
+  return d;
+}
+
+function buildPlan() {
+  const start = draft.startDate, end = draft.deadline;
+  const totalDays = Math.max(1, daysBetween(start, end));
+  const n = totalDays > 270 ? 6 : totalDays > 120 ? 5 : totalDays > 45 ? 4 : 3;
+  const templates = MILESTONE_TEMPLATES[draft.category] || MILESTONE_TEMPLATES.other;
+  const out = [];
+
+  for (let i = 0; i < n; i++) {
+    const frac = (i + 1) / n;
+    const dueDate = new Date(parseISO(start).getTime() + Math.round(totalDays * frac) * dayMs);
+    let title;
+
+    if (draft.measureType === 'numeric' && draft.target) {
+      const val = Number(draft.target) * frac;
+      title = `Reach ${fmt(val)} ${draft.unit || ''} (${Math.round(frac * 100)}%)`.replace(/\s+/g, ' ').trim();
+    } else if (draft.measureType === 'duration' && draft.target) {
+      title = `Invest ${fmt(Number(draft.target) * frac)} hours (${Math.round(frac * 100)}%)`;
+    } else if (draft.measureType === 'habit') {
+      title = templates[i % templates.length];
+    } else {
+      title = templates[i % templates.length];
+    }
+
+    out.push({id: uid(), title, due: iso(dueDate), done: false});
+  }
+  return out;
+}
+
+/* ---------- Wizard events ---------- */
+function attachWizardEvents() {
+  // Emoji
+  $$('#emojiRow [data-emoji]').forEach(b => b.onclick = () => {
+    draft.emoji = b.dataset.emoji;
+    $$('#emojiRow [data-emoji]').forEach(x => x.classList.toggle('sel', x === b));
+  });
+  // Category
+  $$('[data-cat]').forEach(b => b.onclick = () => {
+    draft.category = b.dataset.cat;
+    draft.emoji = catOf(draft.category).emoji;
+    draft.measureType = catOf(draft.category).rec;
+    $$('[data-cat]').forEach(x => x.classList.toggle('sel', x === b));
+  });
+  // Measure
+  $$('[data-measure]').forEach(b => b.onclick = () => {
+    draft.measureType = b.dataset.measure;
+    $$('[data-measure]').forEach(x => x.classList.toggle('sel', x === b));
+  });
+  // Frequency preset
+  $$('[data-freq]').forEach(b => b.onclick = () => {
+    draft._freqPreset = b.dataset.freq;
+    saveDates();
+    if (draft._freqPreset === 'daily') draft.frequency = {type: 'daily', days: [0,1,2,3,4,5,6]};
+    else if (draft._freqPreset === 'weekdays') draft.frequency = {type: 'custom', days: [1,2,3,4,5]};
+    else if (draft._freqPreset === 'weekends') draft.frequency = {type: 'custom', days: [0,6]};
+    else draft.frequency = {type: 'custom', days: [...draft._customDays].sort()};
+    renderWizard();
+  });
+  // Custom days
+  $$('[data-day]').forEach(b => b.onclick = () => {
+    const dnum = Number(b.dataset.day);
+    if (draft._customDays.includes(dnum)) draft._customDays = draft._customDays.filter(x => x !== dnum);
+    else draft._customDays.push(dnum);
+    draft._customDays.sort();
+    draft.frequency = {type: 'custom', days: [...draft._customDays]};
+    b.classList.toggle('sel');
+    updateSessionPreview();
+  });
+  // Milestone edits
+  $$('[data-msi]').forEach(inp => inp.oninput = () => {
+    draft.milestones[Number(inp.dataset.msi)].title = inp.value;
+  });
+  $$('[data-msd]').forEach(inp => inp.onchange = () => {
+    draft.milestones[Number(inp.dataset.msd)].due = inp.value;
+  });
+
+  updateSessionPreview();
+}
+
+function saveDates() {
+  const s = $('#w-start'), dl = $('#w-deadline');
+  if (s) draft.startDate = s.value || todayISO();
+  if (dl) draft.deadline = dl.value;
+}
+
+function updateSessionPreview() {
+  const box = $('#sessionPreview');
+  if (!box) return;
+  saveDates();
+  if (!draft.deadline || daysBetween(draft.startDate, draft.deadline) < 1) { box.innerHTML = ''; return; }
+
+  const d = {
+    startDate: draft.startDate,
+    deadline: draft.deadline,
+    frequency: draft.frequency,
+  };
+  const total = countScheduled(d, d.startDate, d.deadline);
+  const weeks = Math.max(1, Math.round(daysBetween(d.startDate, d.deadline) / 7));
+  const perWeek = Math.round(total / weeks);
+
+  box.innerHTML = `<div class="auto-note">
+    <b>🧠 Auto-detected:</b> ${total} scheduled sessions over ${weeks} week${weeks > 1 ? 's' : ''}
+    (~${perWeek}/week). We'll build your tracker around this rhythm.
+  </div>`;
+}
+
+function wizardNext() {
+  const el = id => document.getElementById(id);
+
+  // ---- collect current step ----
+  if (wizStep === 0) {
+    draft.title = el('w-title').value.trim();
+    draft.why = el('w-why').value.trim();
+    if (!draft.title) return setWizError('Give your dream a name — even a rough one.');
+  }
+  if (wizStep === 1) {
+    if (!draft.category) return setWizError('Pick the area of life this dream belongs to.');
+  }
+  if (wizStep === 2) {
+    if (!draft.measureType) return setWizError('Choose how you want to track it.');
+  }
+  if (wizStep === 3) {
+    if (draft.measureType === 'numeric') {
+      draft.unit = el('w-unit').value.trim() || 'units';
+      draft.target = Number(el('w-target').value);
+      if (!draft.target || draft.target <= 0) return setWizError('Enter a target number greater than 0.');
+    } else if (draft.measureType === 'duration') {
+      draft.target = Number(el('w-target').value);
+      draft.sessionMins = Number(el('w-session').value) || 30;
+      draft.unit = 'hours';
+      if (!draft.target || draft.target <= 0) return setWizError('Enter total hours greater than 0.');
+    }
+  }
+  if (wizStep === 4) {
+    draft.startDate = el('w-start').value || todayISO();
+    draft.deadline = el('w-deadline').value;
+    if (!draft.deadline) return setWizError('Pick a deadline — a dream without a date is just a wish.');
+    if (daysBetween(draft.startDate, draft.deadline) < 1) return setWizError('Your deadline must be after the start date.');
+    if (!draft.frequency.days.length) return setWizError('Pick at least one day of the week.');
+    if (!draft.milestones.length) draft.milestones = buildPlan();
+  }
+
+  setWizError('');
+
+  // ---- finish ----
+  if (wizStep === 5) {
+    const finalDream = buildDraftDream();
+    finalDream.id = uid();
+    finalDream.createdAt = new Date().toISOString();
+    finalDream.logs = [];
+    state.dreams.unshift(finalDream);
+    save();
+    closeWizard();
+    route = {view: 'dream', dreamId: finalDream.id};
+    render();
+    toast('🚀 Dream created — your tracker is live!');
+    return;
+  }
+
+  // ---- advance ----
+  wizStep++;
+  if (wizStep === 4 && !draft.deadline) {
+    // Suggest a sensible default deadline
+    const base = parseISO(draft.startDate || todayISO());
+    base.setDate(base.getDate() + 90);
+    draft.deadline = iso(base);
+  }
+  if (wizStep === 5) {
+    draft.milestones = buildPlan();
+  }
+  renderWizard();
+}
+
+function setWizError(msg) {
+  wizError = msg;
+  const e = $('#wizErr');
+  if (e) e.textContent = msg;
+}
+
+/* =========================================================
+   GLOBAL EVENT HANDLING
+   ========================================================= */
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-action],[data-view],[data-wnext],[data-wback],[data-wclose]');
+  if (!t) return;
+
+  // Wizard controls
+  if (t.dataset.wclose) { closeWizard(); return; }
+  if (t.dataset.wback) { wizStep--; wizError = ''; renderWizard(); return; }
+  if (t.dataset.wnext) { wizardNext(); return; }
+
+  // Tab navigation
+  if (t.dataset.view) {
+    route = {view: t.dataset.view, dreamId: null};
+    render();
+    return;
+  }
+
+  const action = t.dataset.action;
+  if (!action) return;
+
+  if (action === 'new-dream') { startWizard(); return; }
+  if (action === 'open-dream') {
+    route = {view: 'dream', dreamId: t.dataset.id};
+    render();
+    return;
+  }
+  if (action === 'del-dream') {
+    if (!confirm('Delete this dream and all its logs? This cannot be undone.')) return;
+    state.dreams = state.dreams.filter(d => d.id !== t.dataset.id);
+    save();
+    route = {view: 'dashboard', dreamId: null};
+    render();
+    toast('Dream deleted');
+    return;
+  }
+  if (action === 'toggle-habit') { toggleHabit(t.dataset.id); return; }
+  if (action === 'toggle-ms') { toggleMilestone(t.dataset.id, t.dataset.msid); return; }
+  if (action === 'del-log') { deleteLog(t.dataset.id, t.dataset.logid); return; }
+
+  if (action === 'log-value') {
+    const v = Number($('#logVal')?.value);
+    const note = $('#logNote')?.value || '';
+    logValue(t.dataset.id, v, note);
+    return;
+  }
+  if (action === 'quick-log') {
+    const note = $('#logNote')?.value || '';
+    logValue(t.dataset.id, Number(t.dataset.val), note);
+    return;
+  }
+  if (action === 'log-session') {
+    const d = state.dreams.find(x => x.id === t.dataset.id);
+    if (!d) return;
+    d.logs.push({id: uid(), date: todayISO(), value: 1, note: $('#logNote')?.value || '', ts: Date.now()});
+    save(); render();
+    toast('Session logged 🔥');
+    return;
+  }
+  if (action === 'today-log') {
+    const inp = document.getElementById('t-' + t.dataset.id);
+    logValue(t.dataset.id, Number(inp?.value), '');
+    return;
+  }
+  if (action === 'add-ms') {
+    const d = state.dreams.find(x => x.id === t.dataset.id);
+    if (!d) return;
+    const title = $('#newMs')?.value.trim();
+    const due = $('#newMsDate')?.value || d.deadline;
+    if (!title) { toast('Give the milestone a name'); return; }
+    d.milestones.push({id: uid(), title, due, done: false});
+    d.milestones.sort((a, b) => a.due.localeCompare(b.due));
+    save(); render();
+    toast('Milestone added');
+    return;
+  }
+});
+
+// Enter key to log quickly
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  if (e.target.id === 'logVal') {
+    const id = route.dreamId;
+    if (id) logValue(id, Number(e.target.value), $('#logNote')?.value || '');
+  }
+  if (e.target.id === 'newMs') {
+    const btn = document.querySelector('[data-action="add-ms"]');
+    if (btn) btn.click();
+  }
+});
+
+// Close wizard on backdrop click
+document.addEventListener('mousedown', (e) => {
+  if (e.target.classList.contains('modal')) closeWizard();
+});
+
+/* =========================================================
+   BOOT
+   ========================================================= */
+render();
+</script>
+</body>
+</html>
